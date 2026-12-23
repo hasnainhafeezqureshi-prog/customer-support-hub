@@ -19,13 +19,13 @@
             {
               "id": "5f69b59b-8d66-4594-af9b-7bf067581b93",
               "name": "email",
-              "value": "test@example.com",
+              "value": "ahmed@example.com",
               "type": "string"
             },
             {
               "id": "7aeeed4f-66ba-4d67-b0bb-7064c1a0b844",
               "name": "name",
-              "value": "test user",
+              "value": "Ahmed",
               "type": "string"
             }
           ]
@@ -56,6 +56,53 @@
         0
       ],
       "id": "a4f1f82b-8d9e-48c6-aadc-0872e2096fb1",
+      "name": "Save customer",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Edit Fields').item.json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $('Edit Fields').item.json.name }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "00cce747-b1cc-4f5c-87b2-17c24f17cb2a",
+      "name": "Create or update a contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "DN9RK86xUvypMlCQ",
+          "name": "HubSpot Service Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "update customers\nset hubspot_id = $1\nwhere id = $2\nreturning id, email, hubspot_id;",
+        "options": {
+          "queryReplacement": "={{ [$json.vid ?? $json.id, $('Save customer').item.json.id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        896,
+        0
+      ],
+      "id": "2268504b-e056-4743-96c2-0e574afd8a19",
       "name": "Execute a SQL query",
       "credentials": {
         "postgres": {
@@ -82,6 +129,28 @@
       "main": [
         [
           {
+            "node": "Save customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save customer": {
+      "main": [
+        [
+          {
+            "node": "Create or update a contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create or update a contact": {
+      "main": [
+        [
+          {
             "node": "Execute a SQL query",
             "type": "main",
             "index": 0
@@ -95,7 +164,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "dd000b21-823a-41a5-a158-7a4347e693fc",
+  "versionId": "799ea5b4-973a-4c70-b935-882b47126eb3",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"
