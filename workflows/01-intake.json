@@ -1,0 +1,106 @@
+{
+  "name": "01-intake",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7acb95db-e342-43a4-8912-0c5563ad0a83",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f69b59b-8d66-4594-af9b-7bf067581b93",
+              "name": "email",
+              "value": "test@example.com",
+              "type": "string"
+            },
+            {
+              "id": "7aeeed4f-66ba-4d67-b0bb-7064c1a0b844",
+              "name": "name",
+              "value": "test user",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5546df89-dec8-4736-9812-bf0e49d0bd67",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into customers (email, name)\nvalues ($1, $2)\non conflict (email)\ndo update set name = excluded.name\nreturning id;",
+        "options": {
+          "queryReplacement": "={{ [$json.email, $json.name] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a4f1f82b-8d9e-48c6-aadc-0872e2096fb1",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dd000b21-823a-41a5-a158-7a4347e693fc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"
+  },
+  "nodeGroups": [],
+  "id": "dpr050XT67vigw4s",
+  "tags": []
+}
