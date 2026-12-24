@@ -1,0 +1,148 @@
+{
+  "name": "02-ticket-sync",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        224
+      ],
+      "id": "3891a39e-300b-43e0-8d71-20b2290029cf",
+      "name": "Start sync"
+    },
+    {
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "after",
+                    "value": "={{ $response.body.paging.next.after }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.paging }}"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -32,
+        224
+      ],
+      "id": "f650d842-2ab0-4c4c-b051-4335b2ef9c72",
+      "name": "Get contacts",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "DN9RK86xUvypMlCQ",
+          "name": "HubSpot Service Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        224
+      ],
+      "id": "607f161b-44ee-4fb5-be09-ebb047388ea8",
+      "name": "Split contacts"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into customers (email, name, hubspot_id)\nvalues ($1, $2, $3)\non conflict (email)\ndo update set name = excluded.name, hubspot_id = excluded.hubspot_id\nreturning id;",
+        "options": {
+          "queryReplacement": "={{ [ $json.properties.email.toLowerCase(), $json.properties.firstname || 'Unknown', $json.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        416,
+        224
+      ],
+      "id": "d67765a1-fa33-438a-9d1e-e9d1f1c90fc7",
+      "name": "Save contacts",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start sync": {
+      "main": [
+        [
+          {
+            "node": "Get contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contacts": {
+      "main": [
+        [
+          {
+            "node": "Split contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split contacts": {
+      "main": [
+        [
+          {
+            "node": "Save contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "abb258ae-c630-470e-af7d-8bcaffe8ee93",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"
+  },
+  "nodeGroups": [],
+  "id": "Q4LViPfN8OXvbIRt",
+  "tags": []
+}
