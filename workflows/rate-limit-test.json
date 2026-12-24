@@ -1,0 +1,128 @@
+{
+  "name": "rate-limit-test",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6a40b11d-980c-44da-8c14-7685a42abb85",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select hubspot_id from customers\nwhere email like '%@example.com' and hubspot_id is not null;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6afa3717-a9c5-44ff-8c50-b2ee0a094a66",
+      "name": "Get test IDs",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ids = $input.all().map(item => item.json.hubspot_id); // all IDs\nconst groups = [];\nfor (let i = 0; i < ids.length; i += 100) {                 // jump 100 at a time\n  const inputs = ids.slice(i, i + 100)                      // take the next 100\n    .map(id => ({ id, properties: { lastname: 'Batch' } }));\n  groups.push({ json: { inputs } });\n}\nreturn groups;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "33201648-bedc-4cd4-b06e-ee68877a04f3",
+      "name": "Make groups of 100"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/update",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "db2f2919-0d22-48e1-8453-6bc1f6db8ba1",
+      "name": "Batch update",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "DN9RK86xUvypMlCQ",
+          "name": "HubSpot Service Key account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get test IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get test IDs": {
+      "main": [
+        [
+          {
+            "node": "Make groups of 100",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make groups of 100": {
+      "main": [
+        [
+          {
+            "node": "Batch update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "108403bc-272a-42a3-934a-195e08c027d3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"
+  },
+  "nodeGroups": [],
+  "id": "ad4gWXhNNlHxlY8x",
+  "tags": []
+}
