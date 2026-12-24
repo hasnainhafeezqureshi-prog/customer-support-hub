@@ -37,7 +37,7 @@
     },
     {
       "parameters": {
-        "sendTo": "hasnainhafeezqureshi@gmail.com",
+        "sendTo": "xyz@gmail.com",
         "subject": "=Workflow failed: {{ $('Error Trigger').item.json.workflow.name }}",
         "message": "={{ $('Error Trigger').item.json.execution.error.message }}",
         "options": {}
