@@ -27,29 +27,6 @@
     },
     {
       "parameters": {
-        "operation": "executeQuery",
-        "query": "update customers\nset hubspot_id = $1\nwhere id = $2\nreturning id, email, hubspot_id;",
-        "options": {
-          "queryReplacement": "={{ [$json.vid ?? $json.id, $('Save customer').item.json.id] }}"
-        }
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.9,
-      "position": [
-        1088,
-        -96
-      ],
-      "id": "c2578d60-de40-4acb-893b-920789110ad3",
-      "name": "Execute a SQL query",
-      "credentials": {
-        "postgres": {
-          "id": "o3Mi3guSTfTOQNNh",
-          "name": "Postgres account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "formTitle": "Customer Support",
         "formFields": {
           "values": [
@@ -126,6 +103,79 @@
           "name": "Postgres account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "update tickets\nset hubspot_id = $1\nwhere id = $2\nreturning id, hubspot_id;",
+        "options": {
+          "queryReplacement": "={{ [$json.objectId ?? $json.id, $('Save ticket').item.json.id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1760,
+        -96
+      ],
+      "id": "a9b5bc79-7504-4ee9-8545-d22f0050e973",
+      "name": "Save ticket ID",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "ticket",
+        "pipelineId": "0",
+        "stageId": "1",
+        "ticketName": "={{ $('On form submission').item.json.Subject }}",
+        "additionalFields": {
+          "associatedContactIds": "={{ [ $('Save HubSpot ID').item.json.hubspot_id ] }}",
+          "description": "={{ $('On form submission').item.json.Message }}"
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        1536,
+        -96
+      ],
+      "id": "bba1c778-04dd-4175-9d02-5ad7b5f9ec44",
+      "name": "Create a ticket",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "DN9RK86xUvypMlCQ",
+          "name": "HubSpot Service Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "update customers\nset hubspot_id = $1\nwhere id = $2\nreturning id, email, hubspot_id;",
+        "options": {
+          "queryReplacement": "={{ [$json.vid ?? $json.id, $('Save customer').item.json.id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1088,
+        -96
+      ],
+      "id": "c2578d60-de40-4acb-893b-920789110ad3",
+      "name": "Save HubSpot ID",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -134,7 +184,7 @@
       "main": [
         [
           {
-            "node": "Execute a SQL query",
+            "node": "Save HubSpot ID",
             "type": "main",
             "index": 0
           }
@@ -163,7 +213,29 @@
         ]
       ]
     },
-    "Execute a SQL query": {
+    "Save ticket": {
+      "main": [
+        [
+          {
+            "node": "Create a ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a ticket": {
+      "main": [
+        [
+          {
+            "node": "Save ticket ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save HubSpot ID": {
       "main": [
         [
           {
@@ -180,7 +252,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "f609182f-dace-4dc7-9cbe-8b46145d7937",
+  "versionId": "69c13844-29c8-4f5c-abc1-77a903c7f109",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"
