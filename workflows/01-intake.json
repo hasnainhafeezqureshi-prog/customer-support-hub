@@ -2,84 +2,21 @@
   "name": "01-intake",
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ],
-      "id": "7acb95db-e342-43a4-8912-0c5563ad0a83",
-      "name": "When clicking ‘Execute workflow’"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "5f69b59b-8d66-4594-af9b-7bf067581b93",
-              "name": "email",
-              "value": "ahmed@example.com",
-              "type": "string"
-            },
-            {
-              "id": "7aeeed4f-66ba-4d67-b0bb-7064c1a0b844",
-              "name": "name",
-              "value": "Ahmed",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        224,
-        0
-      ],
-      "id": "5546df89-dec8-4736-9812-bf0e49d0bd67",
-      "name": "Edit Fields"
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "insert into customers (email, name)\nvalues ($1, $2)\non conflict (email)\ndo update set name = excluded.name\nreturning id;",
-        "options": {
-          "queryReplacement": "={{ [$json.email, $json.name] }}"
-        }
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.9,
-      "position": [
-        448,
-        0
-      ],
-      "id": "a4f1f82b-8d9e-48c6-aadc-0872e2096fb1",
-      "name": "Save customer",
-      "credentials": {
-        "postgres": {
-          "id": "o3Mi3guSTfTOQNNh",
-          "name": "Postgres account"
-        }
-      }
-    },
-    {
       "parameters": {
         "authentication": "appToken",
-        "email": "={{ $('Edit Fields').item.json.email }}",
+        "email": "={{ $('Save customer').item.json.email }}",
         "additionalFields": {
-          "firstName": "={{ $('Edit Fields').item.json.name }}"
+          "firstName": "={{ $('On form submission').item.json.Name }}"
         },
         "options": {}
       },
       "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.3,
       "position": [
-        672,
-        0
+        864,
+        -96
       ],
-      "id": "00cce747-b1cc-4f5c-87b2-17c24f17cb2a",
+      "id": "47e68e4c-7b1c-49e6-b965-29f295f92ad7",
       "name": "Create or update a contact",
       "credentials": {
         "hubspotAppToken": {
@@ -99,11 +36,90 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        896,
-        0
+        1088,
+        -96
       ],
-      "id": "2268504b-e056-4743-96c2-0e574afd8a19",
+      "id": "c2578d60-de40-4acb-893b-920789110ad3",
       "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Customer Support",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Subject"
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "ee45fa96-9e23-4748-94a1-4786f1d8475e",
+      "name": "On form submission",
+      "webhookId": "ecf1039c-55e2-4e02-bd1c-d2d14f4e1c20"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into customers (email, name)\nvalues ($1, $2)\non conflict (email)\ndo update set name = excluded.name\nreturning id, email;",
+        "options": {
+          "queryReplacement": "={{ [$json.Email.trim().toLowerCase(), $json.Name.trim()] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        640,
+        -96
+      ],
+      "id": "ec9671a6-def3-4201-9a58-5b8bdac653d2",
+      "name": "Save customer",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into tickets (customer_id, subject, message)\nvalues ($1, $2, $3)\nreturning id;",
+        "options": {
+          "queryReplacement": "={{ [$('Save customer').item.json.id, $('On form submission').item.json.Subject, $('On form submission').item.json.Message] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1312,
+        -96
+      ],
+      "id": "cb7d880f-3587-4d1e-8728-1dc030a6d39d",
+      "name": "Save ticket",
       "credentials": {
         "postgres": {
           "id": "o3Mi3guSTfTOQNNh",
@@ -114,18 +130,18 @@
   ],
   "pinData": {},
   "connections": {
-    "When clicking ‘Execute workflow’": {
+    "Create or update a contact": {
       "main": [
         [
           {
-            "node": "Edit Fields",
+            "node": "Execute a SQL query",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Edit Fields": {
+    "On form submission": {
       "main": [
         [
           {
@@ -147,11 +163,11 @@
         ]
       ]
     },
-    "Create or update a contact": {
+    "Execute a SQL query": {
       "main": [
         [
           {
-            "node": "Execute a SQL query",
+            "node": "Save ticket",
             "type": "main",
             "index": 0
           }
@@ -164,7 +180,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "799ea5b4-973a-4c70-b935-882b47126eb3",
+  "versionId": "f609182f-dace-4dc7-9cbe-8b46145d7937",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"
