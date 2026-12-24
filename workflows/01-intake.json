@@ -176,6 +176,30 @@
           "name": "Postgres account"
         }
       }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Save customer').item.json.email }}",
+        "subject": "=Ticket #{{ $('Save ticket').item.json.id }} received",
+        "emailType": "text",
+        "message": "=Hi {{ $('On form submission').item.json.Name }},\n\nWe have received your complaint: {{ $('On form submission').item.json.Subject }}\nYour ticket number is #{{ $('Save ticket').item.json.id }}.\n\nWe will get back to you soon.\n\nCustomer Support",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1984,
+        -96
+      ],
+      "id": "4bafdfc8-dba5-4730-a895-ca071e40cc29",
+      "name": "Send confirmation",
+      "webhookId": "b3910497-9560-4c66-986c-6fe42746d802",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TvB8couujAMFu66i",
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -245,6 +269,17 @@
           }
         ]
       ]
+    },
+    "Save ticket ID": {
+      "main": [
+        [
+          {
+            "node": "Send confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -252,7 +287,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "69c13844-29c8-4f5c-abc1-77a903c7f109",
+  "versionId": "e42eb9cf-238b-41c6-81af-bbea2b35face",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"
