@@ -3,63 +3,6 @@
   "nodes": [
     {
       "parameters": {
-        "authentication": "appToken",
-        "email": "={{ $('Save customer').item.json.email }}",
-        "additionalFields": {
-          "firstName": "={{ $('On form submission').item.json.Name }}"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.hubspot",
-      "typeVersion": 2.3,
-      "position": [
-        864,
-        -96
-      ],
-      "id": "47e68e4c-7b1c-49e6-b965-29f295f92ad7",
-      "name": "Create or update a contact",
-      "credentials": {
-        "hubspotAppToken": {
-          "id": "DN9RK86xUvypMlCQ",
-          "name": "HubSpot Service Key account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "formTitle": "Customer Support",
-        "formFields": {
-          "values": [
-            {
-              "fieldLabel": "Name"
-            },
-            {
-              "fieldLabel": "Email",
-              "fieldType": "email"
-            },
-            {
-              "fieldLabel": "Subject"
-            },
-            {
-              "fieldLabel": "Message",
-              "fieldType": "textarea"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.formTrigger",
-      "typeVersion": 2.8,
-      "position": [
-        448,
-        -96
-      ],
-      "id": "ee45fa96-9e23-4748-94a1-4786f1d8475e",
-      "name": "On form submission",
-      "webhookId": "ecf1039c-55e2-4e02-bd1c-d2d14f4e1c20"
-    },
-    {
-      "parameters": {
         "operation": "executeQuery",
         "query": "insert into customers (email, name)\nvalues ($1, $2)\non conflict (email)\ndo update set name = excluded.name\nreturning id, email;",
         "options": {
@@ -86,7 +29,7 @@
         "operation": "executeQuery",
         "query": "insert into tickets (customer_id, subject, message)\nvalues ($1, $2, $3)\nreturning id;",
         "options": {
-          "queryReplacement": "={{ [$('Save customer').item.json.id, $('On form submission').item.json.Subject, $('On form submission').item.json.Message] }}"
+          "queryReplacement": "={{ [$('Save customer').item.json.id, $('Complaint form').item.json.Subject, $('Complaint form').item.json.Message] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -129,24 +72,78 @@
     },
     {
       "parameters": {
-        "authentication": "appToken",
-        "resource": "ticket",
-        "pipelineId": "0",
-        "stageId": "1",
-        "ticketName": "={{ $('On form submission').item.json.Subject }}",
-        "additionalFields": {
-          "associatedContactIds": "={{ [ $('Save HubSpot ID').item.json.hubspot_id ] }}",
-          "description": "={{ $('On form submission').item.json.Message }}"
+        "sendTo": "={{ $('Save customer').item.json.email }}",
+        "subject": "=Ticket #{{ $('Save ticket').item.json.id }} received",
+        "emailType": "text",
+        "message": "=Hi {{ $('Complaint form').item.json.Name }},\n\nWe have received your complaint: {{ $('Complaint form').item.json.Subject }}\nYour ticket number is #{{ $('Save ticket').item.json.id }}.\n\nWe will get back to you soon.\n\nCustomer Support",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1984,
+        -96
+      ],
+      "id": "4bafdfc8-dba5-4730-a895-ca071e40cc29",
+      "name": "Send confirmation",
+      "webhookId": "b3910497-9560-4c66-986c-6fe42746d802",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TvB8couujAMFu66i",
+          "name": "Gmail account"
         }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Customer Support",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Subject"
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "ee45fa96-9e23-4748-94a1-4786f1d8475e",
+      "name": "Complaint form",
+      "webhookId": "ecf1039c-55e2-4e02-bd1c-d2d14f4e1c20"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Save customer').item.json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $('Complaint form').item.json.Name }}"
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.3,
       "position": [
-        1536,
+        864,
         -96
       ],
-      "id": "bba1c778-04dd-4175-9d02-5ad7b5f9ec44",
-      "name": "Create a ticket",
+      "id": "47e68e4c-7b1c-49e6-b965-29f295f92ad7",
+      "name": "Sync contact",
       "credentials": {
         "hubspotAppToken": {
           "id": "DN9RK86xUvypMlCQ",
@@ -169,7 +166,7 @@
         -96
       ],
       "id": "c2578d60-de40-4acb-893b-920789110ad3",
-      "name": "Save HubSpot ID",
+      "name": "Save contact ID",
       "credentials": {
         "postgres": {
           "id": "o3Mi3guSTfTOQNNh",
@@ -179,58 +176,39 @@
     },
     {
       "parameters": {
-        "sendTo": "={{ $('Save customer').item.json.email }}",
-        "subject": "=Ticket #{{ $('Save ticket').item.json.id }} received",
-        "emailType": "text",
-        "message": "=Hi {{ $('On form submission').item.json.Name }},\n\nWe have received your complaint: {{ $('On form submission').item.json.Subject }}\nYour ticket number is #{{ $('Save ticket').item.json.id }}.\n\nWe will get back to you soon.\n\nCustomer Support",
-        "options": {}
+        "authentication": "appToken",
+        "resource": "ticket",
+        "pipelineId": "0",
+        "stageId": "1",
+        "ticketName": "={{ $('Complaint form').item.json.Subject }}",
+        "additionalFields": {
+          "associatedContactIds": "={{ [ $('Save contact ID').item.json.hubspot_id ] }}",
+          "description": "={{ $('Complaint form').item.json.Message }}"
+        }
       },
-      "type": "n8n-nodes-base.gmail",
+      "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.3,
       "position": [
-        1984,
+        1536,
         -96
       ],
-      "id": "4bafdfc8-dba5-4730-a895-ca071e40cc29",
-      "name": "Send confirmation",
-      "webhookId": "b3910497-9560-4c66-986c-6fe42746d802",
+      "id": "bba1c778-04dd-4175-9d02-5ad7b5f9ec44",
+      "name": "Create ticket",
       "credentials": {
-        "gmailOAuth2": {
-          "id": "TvB8couujAMFu66i",
-          "name": "Gmail account"
+        "hubspotAppToken": {
+          "id": "DN9RK86xUvypMlCQ",
+          "name": "HubSpot Service Key account"
         }
       }
     }
   ],
   "pinData": {},
   "connections": {
-    "Create or update a contact": {
-      "main": [
-        [
-          {
-            "node": "Save HubSpot ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "On form submission": {
-      "main": [
-        [
-          {
-            "node": "Save customer",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Save customer": {
       "main": [
         [
           {
-            "node": "Create or update a contact",
+            "node": "Sync contact",
             "type": "main",
             "index": 0
           }
@@ -241,29 +219,7 @@
       "main": [
         [
           {
-            "node": "Create a ticket",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Create a ticket": {
-      "main": [
-        [
-          {
-            "node": "Save ticket ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Save HubSpot ID": {
-      "main": [
-        [
-          {
-            "node": "Save ticket",
+            "node": "Create ticket",
             "type": "main",
             "index": 0
           }
@@ -280,14 +236,62 @@
           }
         ]
       ]
+    },
+    "Complaint form": {
+      "main": [
+        [
+          {
+            "node": "Save customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync contact": {
+      "main": [
+        [
+          {
+            "node": "Save contact ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save contact ID": {
+      "main": [
+        [
+          {
+            "node": "Save ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create ticket": {
+      "main": [
+        [
+          {
+            "node": "Save ticket ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "RsyqkDb0P0Mkh9Ls",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "e42eb9cf-238b-41c6-81af-bbea2b35face",
+  "versionId": "11d629bd-0392-47eb-a887-9946e4309984",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"

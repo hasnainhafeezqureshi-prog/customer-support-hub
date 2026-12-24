@@ -1,0 +1,100 @@
+{
+  "name": "04-error-handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9bb22859-39cc-4b03-b986-16eb7234faff",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into error_log (workflow, message)\nvalues ($1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow.name, $json.execution.error.message ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9f3d715d-a4c6-4419-ac78-1a4fbbb865d4",
+      "name": "Log error",
+      "credentials": {
+        "postgres": {
+          "id": "o3Mi3guSTfTOQNNh",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "hasnainhafeezqureshi@gmail.com",
+        "subject": "=Workflow failed: {{ $('Error Trigger').item.json.workflow.name }}",
+        "message": "={{ $('Error Trigger').item.json.execution.error.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e099147e-4da5-4772-893f-19f2e983ec97",
+      "name": "Alert me",
+      "webhookId": "22f0b6b7-e8e7-465a-b279-114ec45af90f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TvB8couujAMFu66i",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log error": {
+      "main": [
+        [
+          {
+            "node": "Alert me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "501a865c-c7ec-4524-9ce7-fffc04a29258",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "90e6e107c42ed340c66a18ecaa6c2d4901b4fab13f5b35b95295a26770cfbf1c"
+  },
+  "nodeGroups": [],
+  "id": "RsyqkDb0P0Mkh9Ls",
+  "tags": []
+}
